@@ -357,6 +357,23 @@ table.clues td:first-child{font-family:var(--serif);font-style:italic;color:#222
   .paper .blank{color:#000;border-bottom:1px solid #000;background:none}
   .paper .hint{display:none}
 }
+
+/* summary */
+.sum-jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.sum-jump button{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:13.5px;cursor:pointer}
+.sum-jump button:hover{border-color:#c2410c;color:#c2410c}
+.sum-sec{scroll-margin-top:84px;margin-bottom:22px}
+.sum-fix{border-left:5px solid #c2410c;background:#fff7ed}
+ul.kw{margin:6px 0 0;padding-left:20px}
+ul.kw li{margin:6px 0;line-height:1.5}
+ul.kw:empty{display:none}
+.kw-h{font-size:15px;margin:16px 0 2px;color:#c2410c}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.sum-grid .sum-sec{margin:0}
+table.shapes td{vertical-align:middle}
+table.shapes td.shp{width:112px;font-style:normal;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+table.shapes td.shp svg{display:block}
+@media (max-width:900px){.sum-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -365,6 +382,7 @@ table.clues td:first-child{font-family:var(--serif);font-style:italic;color:#222
     <a class="brand" href="#home"><span class="logo">DB</span><span>CSM 297 Midsem Kit<small>Database Concepts &amp; Technologies I</small></span></a>
     <nav class="nav" aria-label="Main">
       <a href="#home" data-nav="home">Home</a>
+      <a href="#summary" data-nav="summary">Summary</a>
       <a href="#practice" data-nav="practice">Fill-in practice</a>
       <a href="#learn" data-nav="learn">Learn ER</a>
       <a href="#er" data-nav="er">ER bank</a>
@@ -1567,6 +1585,7 @@ function route(){
   if(v === "practice") viewPractice(arg);
   else if(v === "er") viewER(arg);
   else if(v === "learn") viewLearn(arg);
+  else if(v === "summary") viewSummary();
   else if(v === "mock") viewMock();
   else viewHome();
 }
@@ -1598,7 +1617,7 @@ function viewHome(){
       <div class="cta">
         <a class="btn primary lg" href="#mock">${inProg ? "Resume mock paper #"+S.paper.n : "Start a mock paper"}</a>
         <a class="btn lg" href="#practice">Practise by topic</a>
-        <a class="btn lg" href="#learn">Learn to draw ER</a>
+        <a class="btn lg primary" href="#summary">Key words summary</a><a class="btn lg" href="#learn">Learn to draw ER</a>
         <a class="btn lg" href="#er">ER diagram bank</a>
       </div>
       <div class="countdown">${examCountdown()}</div>
@@ -2031,6 +2050,196 @@ function drawLesson(ls){
       <p class="ls-key"><span class="sw"></span> Orange = added in this step</p>
     </div>
   </div>`;
+}
+
+/* ---------- LAST-MINUTE SUMMARY ---------- */
+const SUM_FIX = [
+  ["CAR has two keys", "<b>Registration</b> (composite: Number + State) and <b>VehicleID</b> (VIN). Both are candidate keys."],
+  ["A key can be…", "<b>composite</b>, e.g. VehicleTagNumber (Region, Number, Year): the parts together are unique."],
+  ["Each entity has a unique value for it", "<b>key</b> attribute (uniqueness constraint), drawn <b>underlined</b>."],
+  ["Partial key of a weak entity", "<b>dashed</b> underline (unique only among one owner's dependents)."],
+  ["Weak entity / identifying relationship", "<b>double rectangle</b> / <b>double diamond</b>."],
+  ["EMPLOYEE is the ____ entity type of DEPENDENT", "<b>owner</b> (also called the <b>identifying</b> entity type)."],
+  ["Relationships of the same type are grouped into a…", "<b>relationship type</b> (WORKS_ON, MANAGES)."],
+  ["Current set of relationship instances", "<b>relationship set</b> (type = definition, set = current instances)."],
+  ["Collection of similar entities (like a class)", "<b>entity set</b> (entity collection)."],
+  ["EMPLOYEE–DEPARTMENT for management", "<b>MANAGES</b>: 1:1, attribute Start_date. (WORKS_FOR is the N:1 one.)"],
+  ["Each attribute's data type", "<b>value set</b> (domain): integer, string, subrange, enumerated…"],
+  ["In requirements collection, designers ____ users", "<b>interview</b>"],
+  ["Requirements = ____ + data requirements", "<b>functional</b> requirements"]
+];
+const SUM_SEC = [
+  { id:"s-intro", t:"Introduction to databases", ch:"Ch. 1", items:[
+    "<b>Data</b>: known facts that can be recorded and have implicit meaning.",
+    "<b>Database</b>: a collection of related data.",
+    "<b>Mini-world</b> / <b>Universe of Discourse (UoD)</b>: the part of the real world the database represents.",
+    "<b>DBMS</b>: software to <b>define</b>, <b>construct</b>, <b>manipulate</b> and <b>share</b> databases (also protect and maintain).",
+    "<b>Defining</b>: data types, structures, constraints · <b>Constructing</b>: storing the data · <b>Manipulating</b>: query, update, reports · <b>Sharing</b>: many users at once.",
+    "<b>Database system</b> = database + DBMS software (+ applications).",
+    "<b>Meta-data</b>: the database definition, stored in the <b>catalog</b> / dictionary.",
+    "<b>Traditional file processing</b>: each user defines their own files → <b>redundancy</b>, wasted storage, inconsistency."
+  ]},
+  { id:"s-chars", t:"Characteristics, people & advantages", ch:"Ch. 1", items:[
+    {h:"4 characteristics of the database approach"},
+    "<b>Self-describing</b> nature (catalog holds the meta-data).",
+    "<b>Insulation between programs and data</b>: <b>program-data independence</b>, <b>program-operation independence</b>, <b>data abstraction</b>.",
+    "Support of <b>multiple views</b> of the data.",
+    "<b>Sharing</b> of data and <b>multiuser transaction processing</b>: <b>concurrency control</b>, <b>isolation</b>, <b>atomicity</b>, <b>OLTP</b>.",
+    {h:"Actors on the scene"},
+    "<b>DBA</b>: authorizes access, coordinates and monitors use, acquires resources.",
+    "<b>Database designers</b>: identify the data, choose structures, talk to users.",
+    "<b>End users</b>: <b>casual</b>, <b>naive / parametric</b> (bank tellers, reservation clerks), <b>sophisticated</b> (engineers, scientists), <b>standalone</b>.",
+    "<b>System analysts</b> & <b>application programmers</b> (software engineers).",
+    "<b>Workers behind the scene</b>: DBMS designers & implementers, tool developers, operators & maintenance personnel.",
+    {h:"Advantages"},
+    "Controlling <b>redundancy</b> · restricting <b>unauthorized access</b> · <b>persistent storage</b> · efficient query processing (<b>indexes</b>, buffering) · <b>backup & recovery</b> · multiple <b>user interfaces</b> · complex relationships · <b>integrity constraints</b> · rules & <b>triggers</b> · reduced development time, flexibility, up-to-date info, economies of scale.",
+    "<b>Integrity</b>: data are <b>correct</b> and <b>consistent</b>.",
+    {h:"When NOT to use a DBMS"},
+    "High initial cost · overhead · simple apps that won't change · <b>real-time</b> needs · <b>embedded</b> systems with little storage · no multiuser access."
+  ]},
+  { id:"s-models", t:"Data models", ch:"Ch. 2", items:[
+    "<b>Data model</b>: concepts to describe <b>structure</b> (data types, relationships, constraints) + <b>operations</b> (basic and user-defined).",
+    "<b>Data abstraction</b>: hiding storage details from users.",
+    "<b>High-level / conceptual</b>: how users see data. <b>ER model</b> (entities, attributes, relationships).",
+    "<b>Representational / implementation</b>: <b>relational</b>, network, hierarchical. Used by commercial DBMSs.",
+    "<b>Low-level / physical</b>: how data is stored: record formats, orderings, <b>access paths</b> (indexes).",
+    "<b>Self-describing</b>: data and its description together (XML, key-value / <b>NoSQL</b>)."
+  ]},
+  { id:"s-schema", t:"Schemas, states & instances", ch:"Ch. 2", items:[
+    "<b>Database schema</b>: the description of the database; set at design time; rarely changes = <b>intension</b>.",
+    "<b>Schema diagram</b>: shows the schema (record types, not data). Each object in it is a <b>schema construct</b>.",
+    "<b>Database state</b> / <b>snapshot</b> / <b>instances</b>: the data at a moment = <b>extension</b>. Changes with every update.",
+    "<b>Empty state</b>: schema defined, no data · <b>Initial state</b>: first loaded · <b>Valid state</b>: meets the schema's structure and constraints.",
+    "<b>Schema evolution</b>: changing the schema later.",
+    "The DBMS stores the schema in the <b>catalog</b>."
+  ]},
+  { id:"s-three", t:"Three-schema architecture & data independence", ch:"Ch. 2", items:[
+    "Goal: separate <b>user applications</b> from the <b>physical database</b>.",
+    "<b>Internal level</b>: <b>internal schema</b>; physical storage structures and access paths (physical data model).",
+    "<b>Conceptual level</b>: <b>conceptual schema</b>; whole database for all users; hides storage (entities, data types, relationships, constraints).",
+    "<b>External / view level</b>: <b>external schemas</b> / <b>user views</b>; the part one user group needs.",
+    "<b>Mappings</b>: transform requests and results between levels.",
+    "<b>Data independence</b>: change the schema at one level without changing the next level up.",
+    "<b>Logical data independence</b>: change the <b>conceptual</b> schema without changing external schemas / programs.",
+    "<b>Physical data independence</b>: change the <b>internal</b> schema without changing the conceptual schema (easier to achieve)."
+  ]},
+  { id:"s-arch", t:"Languages, interfaces & architectures", ch:"Ch. 2", items:[
+    "<b>DDL</b>: defines schemas · <b>SDL</b>: storage (internal) schema · <b>VDL</b>: views (external schemas) · <b>DML</b>: retrieve, insert, delete, modify.",
+    "<b>High-level / non-procedural DML</b>: <b>set-at-a-time</b>, declarative (SQL) · <b>Low-level / procedural DML</b>: <b>record-at-a-time</b>.",
+    "<b>Host language</b> (Java, C) + embedded DML = <b>data sublanguage</b>. Standalone high-level DML = <b>query language</b>.",
+    "<b>Interfaces</b>: menu-based, forms, GUI, natural language, keyword search, speech, <b>parametric</b> (bank tellers), DBA, mobile.",
+    "<b>DBMS modules</b>: DDL compiler, query compiler, <b>query optimizer</b>, runtime processor, stored data manager, <b>system catalog</b>, concurrency control, backup & recovery.",
+    "<b>Utilities</b>: loading, backup, file reorganization, performance monitoring.",
+    "<b>Tools</b>: CASE tools, <b>data dictionary</b> / repository, application development environments.",
+    "<b>Centralized</b>: everything on one machine.",
+    "<b>Two-tier client/server</b>: client (UI + app) ↔ database server. Connected via <b>ODBC</b> / <b>JDBC</b>.",
+    "<b>Three-tier</b>: client ↔ <b>application / web server</b> (business rules) ↔ database server. More = <b>n-tier</b>.",
+    "<b>Classify DBMSs by</b>: data model · number of users (<b>single-user</b> / <b>multiuser</b>) · number of sites (<b>centralized</b> / <b>distributed</b>: homogeneous, heterogeneous, federated) · cost · general vs special purpose."
+  ]},
+  { id:"s-design", t:"Database design process", ch:"Ch. 3", items:[
+    "1. <b>Requirements collection & analysis</b>: designers <b>interview</b> users → <b>data requirements</b> + <b>functional requirements</b>.",
+    "<b>Functional analysis</b>: user operations / transactions.",
+    "2. <b>Conceptual design</b>: the <b>conceptual schema</b> (ER diagram); no implementation details.",
+    "3. <b>Logical design</b> = <b>data model mapping</b>: ER → relational (implementation model).",
+    "4. <b>Physical design</b>: internal storage structures, <b>indexes</b>, access paths, file organization.",
+    "Application programs are designed in parallel."
+  ]},
+  { id:"s-attr", t:"Entities & attributes", ch:"Ch. 3", items:[
+    "<b>Entity</b>: a thing in the mini-world with an independent existence: physical (person, car) or conceptual (company, course).",
+    "<b>Attribute</b>: a property that describes an entity.",
+    "<b>Entity type</b>: entities with the same attributes (the definition, intension). <b>Entity set</b> / collection: all entities of that type now (extension), like a class.",
+    "<b>Simple / atomic</b> vs <b>composite</b> (made of parts: Name, Address).",
+    "<b>Single-valued</b> vs <b>multivalued</b> <code>{Colour}</code>, e.g. Locations, PreviousDegrees.",
+    "<b>Stored</b> vs <b>derived</b>: Age from Birth_date, Number_of_employees.",
+    "<b>NULL</b>: <b>not applicable</b> (no apartment number) or <b>unknown</b> (missing / not known).",
+    "<b>Complex attribute</b>: composite ( ) and multivalued { } nested, e.g. {AddressPhone({Phone(…)}, Address(…))}.",
+    "<b>Key attribute</b>: unique value for each entity (<b>uniqueness constraint</b>). Can be <b>composite</b>. A type can have <b>several keys</b> (CAR).",
+    "<b>Value set</b> (<b>domain</b>): the allowed values of an attribute (data type)."
+  ]},
+  { id:"s-rel", t:"Relationships & constraints", ch:"Ch. 3", items:[
+    "<b>Relationship instance</b>: one association between entities. <b>Relationship type</b>: the definition (name, entity types, constraints). <b>Relationship set</b>: current instances.",
+    "<b>Degree</b>: number of entity types: <b>unary / recursive</b> (1), <b>binary</b> (2), <b>ternary</b> (3, e.g. SUPPLY: SUPPLIER, PART, PROJECT).",
+    "<b>Role names</b>: what an entity does in the relationship. Needed for <b>recursive</b> ones: SUPERVISION → <i>supervisor</i> / <i>supervisee</i>.",
+    "<b>Cardinality ratio</b> = <b>maximum</b> participation: <b>1:1</b>, <b>1:N</b>, <b>M:N</b>.",
+    "<b>Participation</b> = <b>minimum</b>: <b>total</b> (= <b>existence dependency</b>, double line) or <b>partial</b> (single line).",
+    "<b>Structural constraints</b> = cardinality ratio + participation. <b>(min, max)</b> notation: min 0 = partial, min ≥ 1 = total.",
+    "<b>Relationship attributes</b>: Hours on WORKS_ON (M:N: must stay on the relationship). Start_date on MANAGES (1:1: could move to either side). A 1:N attribute can move to the <b>N side</b>.",
+    {h:"COMPANY database relationships"},
+    "<b>WORKS_FOR</b>: EMPLOYEE <b>N : 1</b> DEPARTMENT, both total.",
+    "<b>MANAGES</b>: EMPLOYEE <b>1 : 1</b> DEPARTMENT, DEPARTMENT total, EMPLOYEE partial, attribute <b>Start_date</b>.",
+    "<b>CONTROLS</b>: DEPARTMENT <b>1 : N</b> PROJECT, PROJECT total.",
+    "<b>WORKS_ON</b>: EMPLOYEE <b>M : N</b> PROJECT, both total, attribute <b>Hours</b>.",
+    "<b>SUPERVISION</b>: EMPLOYEE <b>1 : N</b> EMPLOYEE (recursive: supervisor / supervisee), both partial.",
+    "<b>DEPENDENTS_OF</b>: EMPLOYEE <b>1 : N</b> DEPENDENT, <b>identifying</b>, DEPENDENT total."
+  ]},
+  { id:"s-weak", t:"Weak entities & naming rules", ch:"Ch. 3", items:[
+    "<b>Weak entity type</b>: has <b>no key attribute</b> of its own (DEPENDENT).",
+    "<b>Owner</b> / <b>identifying entity type</b>: the entity it depends on (EMPLOYEE).",
+    "<b>Identifying relationship</b>: links weak entity to owner (DEPENDENTS_OF): <b>double diamond</b>.",
+    "Weak entity always has <b>total participation</b> (existence dependency) in it.",
+    "<b>Partial key</b> (<b>discriminator</b>): unique only within one owner (Dependent Name): <b>dashed underline</b>.",
+    "Full identity = <b>owner's key + partial key</b>.",
+    "<b>Strong / regular</b> entity type: has its own key.",
+    {h:"Naming conventions"},
+    "Entity types: <b>singular nouns</b> in CAPITALS (EMPLOYEE) · Relationship types: <b>verbs</b> in CAPITALS (WORKS_ON) · Attributes: Capitalised (Fname) · Role names: lowercase (supervisor).",
+    "Read diagrams <b>left → right</b> and <b>top → bottom</b>."
+  ]}
+];
+const SVG_E = 'fill="#e8f0fb" stroke="#2f3f5c" stroke-width="1.5"', SVG_R = 'fill="#fdf1d2" stroke="#6b5520" stroke-width="1.5"', SVG_A = 'fill="#fff" stroke="#444" stroke-width="1.3"';
+const svgT = (x, y, s, o = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" fill="#222" ${o}>${s}</text>`;
+const shp = inner => `<svg viewBox="0 0 100 48" width="100" height="48" aria-hidden="true">${inner}</svg>`;
+const SHAPES = [
+  [shp(`<rect x="14" y="12" width="72" height="24" ${SVG_E}/>${svgT(50,28,"EMPLOYEE",'font-weight="700" font-size="10"')}`),
+    "Rectangle", "<b>Strong entity type</b>", "A thing (noun) with its <b>own key</b> that you store several facts about. \"<i>Each employee has…</i>\""],
+  [shp(`<rect x="11" y="9" width="78" height="30" ${SVG_E}/><rect x="15" y="13" width="70" height="22" fill="none" stroke="#2f3f5c" stroke-width="1.2"/>${svgT(50,28,"DEPENDENT",'font-weight="700" font-size="10"')}`),
+    "Double rectangle", "<b>Weak entity type</b>", "It has <b>no key of its own</b> and depends on an owner. \"<i>unique only within…</i>\", \"<i>cannot exist without…</i>\""],
+  [shp(`<polygon points="50,4 92,24 50,44 8,24" ${SVG_R}/>${svgT(50,27,"WORKS_ON",'font-size="9" font-weight="700"')}`),
+    "Diamond", "<b>Relationship type</b>", "A <b>verb</b> linking entity types: works on, manages, registers for."],
+  [shp(`<polygon points="50,3 94,24 50,45 6,24" ${SVG_R}/><polygon points="50,9 81,24 50,39 19,24" fill="none" stroke="#6b5520" stroke-width="1.2"/>${svgT(50,27,"DEP_OF",'font-size="9" font-weight="700"')}`),
+    "Double diamond", "<b>Identifying relationship</b>", "Only between a <b>weak entity and its owner</b> (DEPENDENTS_OF)."],
+  [shp(`<ellipse cx="50" cy="24" rx="38" ry="15" ${SVG_A}/>${svgT(50,28,"Salary")}`),
+    "Oval", "<b>Simple attribute</b>", "An ordinary single fact about an entity or relationship."],
+  [shp(`<ellipse cx="50" cy="24" rx="38" ry="15" ${SVG_A}/>${svgT(50,28,"Ssn")}<line x1="40" y1="31" x2="60" y2="31" stroke="#222" stroke-width="1.2"/>`),
+    "Oval, name <u>underlined</u>", "<b>Key attribute</b>", "The value is <b>unique</b> for every entity. \"<i>a unique…</i>\", \"<i>identified by…</i>\""],
+  [shp(`<ellipse cx="50" cy="24" rx="38" ry="15" ${SVG_A}/>${svgT(50,28,"Name")}<line x1="35" y1="31" x2="65" y2="31" stroke="#222" stroke-width="1.2" stroke-dasharray="3 2"/>`),
+    "Oval, <b>dashed</b> underline", "<b>Partial key</b>", "Inside a <b>weak entity</b>: unique only for one owner."],
+  [shp(`<ellipse cx="50" cy="24" rx="40" ry="17" ${SVG_A}/><ellipse cx="50" cy="24" rx="34" ry="12" fill="none" stroke="#444" stroke-width="1.2"/>${svgT(50,28,"Location")}`),
+    "Double oval", "<b>Multivalued attribute</b>", "Can hold <b>more than one value</b>. \"<i>one or more</i>\", \"<i>several</i>\", \"<i>may have many</i>\""],
+  [shp(`<ellipse cx="50" cy="24" rx="38" ry="15" ${SVG_A} stroke-dasharray="5 3"/>${svgT(50,28,"Age")}`),
+    "Dashed oval", "<b>Derived attribute</b>", "Can be <b>calculated</b> from another attribute (Age from Birth_date)."],
+  [shp(`<line x1="40" y1="18" x2="27" y2="31" stroke="#555"/><line x1="60" y1="18" x2="73" y2="31" stroke="#555"/><ellipse cx="50" cy="12" rx="22" ry="9" ${SVG_A}/>${svgT(50,15,"Name",'font-size="9"')}<ellipse cx="25" cy="37" rx="21" ry="9" ${SVG_A}/>${svgT(25,40,"Fname",'font-size="9"')}<ellipse cx="75" cy="37" rx="21" ry="9" ${SVG_A}/>${svgT(75,40,"Lname",'font-size="9"')}`),
+    "Oval with ovals joined to it", "<b>Composite attribute</b>", "<b>Made up of parts</b>: Name (Fname, Lname), Address (Street, City)."],
+  [shp(`<line x1="6" y1="24" x2="94" y2="24" stroke="#333" stroke-width="1.5"/>`),
+    "Single line", "<b>Partial participation</b>", "<b>Some</b> entities may not take part. \"<i>may</i>\", \"<i>some</i>\", \"<i>not every</i>\""],
+  [shp(`<line x1="6" y1="21" x2="94" y2="21" stroke="#333" stroke-width="1.5"/><line x1="6" y1="27" x2="94" y2="27" stroke="#333" stroke-width="1.5"/>`),
+    "Double line", "<b>Total participation</b>", "<b>Every</b> entity must take part (existence dependency). \"<i>every</i>\", \"<i>must</i>\""],
+  [shp(`<line x1="6" y1="30" x2="94" y2="30" stroke="#333" stroke-width="1.5"/>${svgT(16,22,"1",'font-weight="700" fill="#b4232a" font-size="13"')}${svgT(84,22,"N",'font-weight="700" fill="#b4232a" font-size="13"')}`),
+    "1 / N / M on the lines", "<b>Cardinality ratio</b>", "<b>Maximum</b>: ask both ways, write it on the line of the entity being counted."],
+  [shp(`<line x1="6" y1="30" x2="94" y2="30" stroke="#333" stroke-width="1.5"/>${svgT(50,22,"supervisor",'font-style="italic" font-size="11"')}`),
+    "Word on the line", "<b>Role name</b>", "<b>Recursive</b> relationships: one entity type plays two roles."],
+  [shp(`<line x1="6" y1="30" x2="94" y2="30" stroke="#333" stroke-width="1.5"/>${svgT(50,22,"(1, N)",'font-size="12" font-weight="700"')}`),
+    "(min, max) on the line", "<b>Structural constraint</b>", "Alternative notation: min 0 = partial, min ≥ 1 = total; max = cardinality."]
+];
+function viewSummary(){
+  const li = x => typeof x === "string" ? `<li>${x}</li>` : `</ul><h3 class="kw-h">${x.h}</h3><ul class="kw">`;
+  app.innerHTML = `
+  <div class="learn-head">
+    <p class="eyebrow">Last-minute revision · Ch. 1–3</p>
+    <h1>Key words summary</h1>
+    <p class="lead">Every key term for the midsem on one page. Read the orange box first: those are the answers you missed in practice.</p>
+  </div>
+  <div class="sum-jump">${[["s-fix","Fix these"],["s-shapes","ER shapes"]].concat(SUM_SEC.map(s=>[s.id,s.t])).map(([id,t]) => `<button data-jump="${id}">${t}</button>`).join("")}</div>
+  <section class="card sum-sec sum-fix" id="s-fix"><h2>Fix these: answers you missed</h2>
+    <ul class="kw">${SUM_FIX.map(([q,a]) => `<li>${q} → ${a}</li>`).join("")}</ul>
+  </section>
+  <section class="card sum-sec" id="s-shapes"><h2>ER shapes: what each means and when to use it</h2>
+    <div class="tbl-scroll"><table class="clues shapes"><thead><tr><th>Shape</th><th>Called</th><th>Means</th><th>Use it when…</th></tr></thead><tbody>
+      ${SHAPES.map(([s,n,m,w]) => `<tr><td class="shp">${s}</td><td>${n}</td><td>${m}</td><td>${w}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="muted" style="font-size:13.5px;margin:10px 0 0">Order to draw in the exam: rectangles → key ovals → other ovals → diamonds → 1/N/M → single or double lines → check weak entities have a double diamond and dashed partial key.</p>
+  </section>
+  <div class="sum-grid">${SUM_SEC.map(s => `<section class="card sum-sec" id="${s.id}"><p class="eyebrow">${s.ch}</p><h2>${s.t}</h2><ul class="kw">${s.items.map(li).join("")}</ul></section>`).join("")}</div>`;
+  app.onclick = e => { const b = e.target.closest("[data-jump]"); if(b) document.getElementById(b.dataset.jump).scrollIntoView({behavior:"smooth", block:"start"}); };
 }
 route();
 </script>
